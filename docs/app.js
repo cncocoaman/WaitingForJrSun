@@ -1,43 +1,252 @@
-const DAY=86400000,parse=s=>new Date(s+'T00:00:00Z'),fmt=d=>d.toISOString().slice(0,10),add=(s,n)=>fmt(new Date(+parse(s)+n*DAY)),today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
-const PLAN=[
-['early','早孕超声',7,1,6,0,9,0,1,14,'确认妊娠位置、胎数、胎芽和胎心，核对孕周。无症状时可按计划就诊；有腹痛出血应提前就医。经腹是否憋尿、是否抽血空腹，预约时确认。'],
-['book','首次系统产检与建档',9,1,6,0,12,6,1,14,'询问病史、用药和家族史；办理医院建档及社区母子健康手册。按医嘱检查血常规、尿常规、ABO/Rh血型、肝肾功能、血糖、乙肝、梅毒、HIV；甲功、丙肝等按医院及个体情况。抽血是否空腹提前确认。'],
-['nt','NT超声',12,1,11,0,13,6,1,28,'测量胎儿颈项透明层，评估早孕结构及染色体异常风险。NT不是确诊；不能替代系统超声。节假日号源需提前确认。计划于2027年1月2日（孕12周+1天）在辽宁省妇幼保健院检查（医院暂定，尚未预约）；当天顺便办理大排畸预约。'],
-['anatomybook','预约胎儿系统超声（大排畸）',12,1,11,0,13,6,1,21,'与NT检查同次就诊时，向辽宁省妇幼保健院咨询并预约孕20—24周的胎儿系统超声（大排畸）。优先咨询2027年3月6日周六是否有号；实际以医院开放日期、孕周及医生要求为准。此条是预约任务，不是大排畸检查本身。'],
-['nipt','染色体筛查方案 / NIPT选择',12,1,10,0,20,6,1,14,'与医生选择一种合适的染色体筛查路径。NIPT国际可从10周起，国内医院常从12周起接受，具体适用孕周按医院要求；本计划安排12周。若选择中孕血清筛查，通常15–20+6周，须核实本院窗口。NIPT是筛查而非诊断，阳性需遗传咨询；不替代NT和大排畸，避免无指征重复同类筛查。'],
-['r16','16周常规复诊',16,1,16,0,17,6,0,7,'评估血压、体重、胎心和症状，按需尿检；核对筛查结果。未完成染色体筛查者及时咨询，必要时由医生安排产前诊断。'],
-['r20','20周常规复诊',20,1,20,0,21,6,0,7,'常规评估血压、体重、胎心及宫高等；确认系统超声预约和既往检查结果。'],
-['anatomy','胎儿系统超声 · 大排畸',21,1,20,0,24,0,1,42,'系统筛查胎儿结构，通常20–24周进行。目标医院暂定辽宁省妇幼保健院；计划在孕12周做NT时预约本项检查，优先咨询2027年3月6日周六有无号源；胎位影响观察时可能需要复查。超声无法排除所有异常。'],
-['ogtt','75g糖耐量试验 · OGTT',25,1,24,0,28,0,1,14,'筛查妊娠期糖尿病；检查前正常饮食活动，禁食时长及饮水要求按医院执行（通常至少8小时）。按流程测空腹、服糖后1小时及2小时血糖；预留半天，勿自行限糖准备。'],
-['r28','28周复诊与血尿复查',28,1,28,0,29,6,0,7,'复核血常规、尿检及糖耐结果，评估贫血和胎儿生长。Rh阴性者与医生讨论抗体筛查及抗D管理；是否生长超声按医嘱。'],
-['r30','30周常规复诊',30,1,30,0,31,6,0,7,'评估血压、体重、胎心、宫高及胎动；按需尿检。开始了解胎动的日常规律，异常及时联系医生。'],
-['r32','32周复诊与生长评估',32,1,32,0,33,6,0,7,'评估胎儿生长、胎位，按需安排超声。胎心监护起始时间依风险及医院流程，不统一要求32周开始。'],
-['r34','34周常规复诊',34,1,34,0,35,6,0,7,'常规产科评估，讨论分娩医院、入院材料和就医交通；确认GBS筛查时间。'],
-['gbs','GBS筛查与36周复诊',36,1,36,0,37,6,1,14,'阴道及直肠拭子筛查B族链球菌，通常无需空腹。不同医院可在35–37周安排；阳性需告知分娩团队，由医生决定分娩时抗菌药预防。评估胎位，按医嘱胎心监护。'],
-['r37','37周复诊',37,1,37,0,37,6,0,7,'足月后常规评估及按医嘱胎心监护；核对GBS结果和临产就医指征。'],
-['r38','38周复诊',38,1,38,0,38,6,0,7,'评估母胎情况，按医嘱胎心监护、尿检或超声；确认分娩计划。'],
-['r39','39周复诊',39,1,39,0,39,6,0,7,'每周复诊按医院安排，关注胎动、流液和规律宫缩。准备证件、报告和待产物品。'],
-['r40','预产期评估',40,0,40,0,40,6,1,7,'预产期不是必须分娩日。与医生明确超过预产期后的复查频率、监测及引产计划，不自行等待到某个固定日期。'],
-['r41','未分娩随访 / 医生决定处理',41,0,41,0,41,0,1,7,'仅在尚未分娩时适用；须提前与医生确定监测及分娩处理时间。不能依赖本工具自行延期。']
-];
-let state={schema:1,due:'2027-07-16',dueAt:0,records:{}},filter='all',shared=false,rev=0,busy=false;
-try{const s=JSON.parse(localStorage.getItem('baby-v1'));if(valid(s))state=s}catch{};
-function valid(s){return s&&s.schema===1&&/^202[7-8]-\d\d-\d\d$/.test(s.due)&&!isNaN(+parse(s.due))&&fmt(parse(s.due))===s.due&&s.records&&typeof s.records==='object'&&Number.isFinite(s.dueAt)&&Object.keys(s.records).every(k=>PLAN.some(p=>p[0]===k)&&typeof s.records[k].done==='boolean'&&typeof s.records[k].note==='string'&&s.records[k].note.length<=5000&&typeof s.records[k].appt==='string'&&(!s.records[k].appt||/^\d{4}-\d\d-\d\d$/.test(s.records[k].appt))&&Number.isFinite(s.records[k].at))}
-function merge(a,b){let s=structuredClone(a);if(b.dueAt>s.dueAt){s.due=b.due;s.dueAt=b.dueAt}for(const [k,v]of Object.entries(b.records))if(!s.records[k]||v.at>s.records[k].at)s.records[k]=v;return s}
-function dates(p){let base=add(state.due,-280),start=add(base,p[4]*7+p[5]),end=add(base,p[6]*7+p[7]),target=add(base,p[2]*7+p[3]);let sat=[];for(let d=start;d<=end;d=add(d,1))if(parse(d).getUTCDay()===6)sat.push(d);let date=p[0]==='r40'||p[0]==='r41'?target:(sat.sort((a,b)=>Math.abs(+parse(a)-+parse(target))-Math.abs(+parse(b)-+parse(target)))[0]||target);return{start,end,date}}
-function week(s){let n=Math.floor((+parse(s)-+parse(add(state.due,-280)))/DAY);return n<0?'孕期尚未开始':Math.floor(n/7)+'周+'+n%7+'天'}
-const $=s=>document.querySelector(s),escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){let t=today();$('#today').textContent=t;$('#week').textContent=week(t);$('#dueDisplay').textContent=state.due;$('#due').value=state.due;$('#countdown').textContent=Math.max(0,Math.ceil((+parse(state.due)-+parse(t))/DAY));$('#progress').textContent=Object.values(state.records).filter(r=>r.done).length+' / '+PLAN.length;let next=PLAN.find(p=>!state.records[p[0]]?.done&&dates(p).end>=t);$('#next').innerHTML=next?`<small>下一步 · 共同准备</small><h2>${next[1]}</h2><p>${dates(next).date} · ${week(dates(next).date)}　｜　建议提前${next[9]}天询问预约</p>`:'<h2>检查计划已结束或已全部完成</h2><p>后续安排请与医生确认。</p>';
-$('#cards').innerHTML=PLAN.filter(p=>filter==='all'||filter==='key'&&p[8]||filter==='done'&&state.records[p[0]]?.done||filter==='pending'&&!state.records[p[0]]?.done).map(p=>{let r=state.records[p[0]]||{},d=dates(p),late=d.end<t&&!r.done,alert=r.appt&&(r.appt<d.start||r.appt>d.end);return `<article class="card ${r.done?'done':''}" data-id="${p[0]}"><div class="date">${d.date.slice(5).replace('-',' / ')}<small>${d.date.slice(0,4)} · ${['周日','周一','周二','周三','周四','周五','周六'][parse(d.date).getUTCDay()]}</small><small>${week(d.date)}</small></div><div>${p[8]?'<span class="badge">重点预约</span>':''} ${late?'<span class="badge">窗口已过 · 请联系医生核对</span>':''}<button type="button" class="help-button" data-help="${p[0]}" aria-label="了解${p[1]}" aria-haspopup="dialog">? Help</button><h3>${p[1]}</h3><p class="muted">参考窗口 ${d.start} ～ ${d.end}（${p[4]}周${p[5]? '+'+p[5]:''} ～ ${p[6]}周${p[7]?'+'+p[7]:''}）</p><p>${p[10]}</p><p class="muted">建议 ${add(d.date,-p[9])} 起询问预约；医院放号规则另行核实。</p><div class="fields"><label><input type="checkbox" data-field="done" ${r.done?'checked':''}> 已完成</label><label><input type="checkbox" data-field="booked" ${r.booked?'checked':''}> 已预约</label><label>实际预约 <input type="date" data-field="appt" value="${escape(r.appt||'')}"></label></div>${alert?'<p class="badge">实际预约超出参考窗口，请与医生确认</p>':''}<textarea maxlength="5000" data-field="note" aria-label="${p[1]}备注" placeholder="写下医院、准备事项或检查结果…">${escape(r.note||'')}</textarea></div></article>`}).join('')}
-function msg(s){$('#message').textContent=s}
-async function save(){try{localStorage.setItem('baby-v1',JSON.stringify(state))}catch{msg('本机存储失败，请及时导出记录')}if(shared){busy=true;try{let r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev,state})});if(r.status===409){let remote=await r.json();state=merge(remote.state,state);rev=remote.rev;busy=false;return save()}if(!r.ok)throw Error();rev=(await r.json()).rev;$('#mode').textContent='家庭共享 · 已保存到家中电脑'}catch{$('#mode').textContent='共享保存失败 · 本机副本已保留';msg('连接中断，请恢复网络后再修改或导出备份。')}finally{busy=false}}}
-$('#cards').addEventListener('change',async e=>{let k=e.target.dataset.field,id=e.target.closest('[data-id]')?.dataset.id;if(!k||!id)return;let r=state.records[id]||{done:false,booked:false,appt:'',note:''};r[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;r.at=Date.now();state.records[id]=r;await save();render()});
-document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('#saveDue').onclick=async()=>{let v=$('#due').value;if(!v||!$('#due').checkValidity())return msg('请输入有效的医生核定预产期');state.due=v;state.dueAt=Date.now();await save();render();msg('已重算建议日期；实际预约日期保留，请检查是否仍在窗口内。')};
-function download(name,data,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-$('#export').onclick=()=>download('孕期记录-'+today()+'.json',JSON.stringify(state,null,2),'application/json');$('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>1000000)throw Error();let s=JSON.parse(await f.text());if(!valid(s))throw Error();localStorage.setItem('baby-backup',JSON.stringify(state));state=merge(state,s);await save();render();msg('已合并记录；同一条采用较新的修改。')}catch{msg('导入失败：文件无效或无法保存备份。')}e.target.value=''};
-$('#backup').onclick=async()=>{try{let s=JSON.parse(localStorage.getItem('baby-backup'));if(!valid(s))throw Error();state=s;state.dueAt=Date.now();Object.values(state.records).forEach(r=>r.at=Date.now());await save();render();msg('已恢复备份')}catch{msg('没有可恢复的有效备份')}};
-$('#calendar').onclick=()=>{let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Together Baby//CN','CALSCALE:GREGORIAN'];for(const p of PLAN){let d=state.records[p[0]]?.appt||dates(p).date;lines.push('BEGIN:VEVENT','UID:baby-'+p[0]+'@together.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART;VALUE=DATE:'+d.replaceAll('-',''),'DTEND;VALUE=DATE:'+add(d,1).replaceAll('-',''),'SUMMARY:产检 · '+p[1],'DESCRIPTION:建议安排，非医院预约。请核实号源与检查准备。');for(const days of [7,1])lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:产检准备提醒','TRIGGER:-P'+days+'D','END:VALARM');lines.push('END:VEVENT')}lines.push('END:VCALENDAR');download('产检日历.ics',lines.join('\r\n')+'\r\n','text/calendar');msg('日历文件已生成。需导入手机日历并开启通知，重算后请替换旧事件；并未创建网站推送。')};
-window.addEventListener('storage',e=>{if(e.key==='baby-v1'){try{let s=JSON.parse(e.newValue);if(valid(s)){state=merge(state,s);render()}}catch{}}});
-async function poll(){if(busy||document.activeElement?.matches('input,textarea'))return;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)return;let d=await r.json();if(!valid(d.state))return;if(!shared){shared=true;state=d.state;$('#sharing').textContent='家庭实时共享已连接：两人通过同一家庭链接访问，记录保存于家中电脑。每5秒刷新；离线时仅保留本机副本，重连会读取服务器记录，请先导出离线修改。请勿将家庭链接转发他人。'}if(d.rev!==rev){state=d.state;rev=d.rev;localStorage.setItem('baby-v1',JSON.stringify(state));render()}$('#mode').textContent='家庭共享 · 已连接家中电脑'}catch{if(shared)$('#mode').textContent='家庭共享连接中断'}}
-render();poll();setInterval(poll,5000);setInterval(()=>{if(!document.activeElement?.matches('input,textarea'))render()},60000);
+const $ = selector => document.querySelector(selector);
+const escape = value => String(value).replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[c]);
+let state = {schema:1, due:'', dueAt:0, records:{}};
+let filter = 'all';
+let shownDay;
+try {
+  const saved = JSON.parse(localStorage.getItem('baby-v1'));
+  if (valid(saved)) state = saved;
+  else if (saved) $('#saveWarning').textContent = '无法读取原记录，请先检查备份。';
+} catch {
+  $('#saveWarning').textContent = '无法读取本机记录，请检查浏览器存储设置。';
+}
+
+function visit(plan) {
+  const [id, title] = plan;
+  const r = state.records[id] || fieldsDefault;
+  const d = dates(plan);
+  const date = r.appt || d.date;
+  const outside = r.appt && (date < d.start || date > d.end);
+  const label = r.appt ? '实际预约' : r.booked ? '已预约，待填日期' : '建议日期';
+  return {plan,id,title,r,d,date,outside,label,ask:add(d.date,-plan[9])};
+}
+function weekday(day) {
+  return '周' + '日一二三四五六'[parse(day).getUTCDay()];
+}
+function jump(item, text) {
+  return `<button data-jump="${item.id}">${text} <span aria-hidden="true">→</span></button>`;
+}
+function overview(visits, day) {
+  const pending = visits.filter(v => !v.r.done);
+  const next = pending.find(v => v.date >= day);
+  const past = pending.filter(v => v.date < day);
+  const ask = pending.filter(v => !v.r.booked && !v.r.appt && v.ask <= day && v.date >= day)
+    .sort((a,b) => a.ask.localeCompare(b.ask));
+  const lines = [];
+  if (next) {
+    const days = (+parse(next.date) - parse(day)) / DAY;
+    const when = days === 0 ? '今天' : days === 1 ? '明天' : `还有 ${days} 天`;
+    lines.push(`<div class="upcoming"><div><small>下次安排 · ${when}</small>
+      <h2>${next.title}</h2><div>${next.label} · ${next.date} ${weekday(next.date)}</div>
+      ${next.outside ? '<strong>超出参考窗口，请与医生确认</strong>' : ''}</div>
+      ${jump(next,'查看记录')}</div>`);
+    for (const item of pending.filter(v => v !== next && v.date === next.date)) {
+      lines.push(jump(item, '同日 · ' + item.title));
+    }
+  } else {
+    lines.push(pending.length ? '<h2>暂无后续安排</h2>请与医生确认后续计划。' : '<h2>计划已全部完成</h2>后续安排请与医生确认。');
+  }
+  if (ask.length) {
+    lines.push(jump(ask[0], '可咨询预约 · ' + ask[0].title + (ask.length > 1 ? ` 等 ${ask.length} 项` : '')));
+  }
+  if (past.length) {
+    const latest = past.at(-1);
+    lines.push(jump(latest, `日期已过 · ${past.length} 项待核对 · ${latest.title}`));
+  }
+  $('#next').innerHTML = lines.join('');
+}
+function card({plan,id,title,r,d,date,outside,label,ask}, day) {
+  const notice = date < day ? (d.end < day ? '窗口已过，请与医生核对' : '日期已过，请核对记录') :
+    !r.appt && !r.booked && ask <= day ? '可咨询预约' : '';
+  return `<article class="card ${r.done?'done':''}" data-id="${id}" tabindex="-1">
+    <div class="date">${date.slice(5).replace('-', ' / ')}<small>${date.slice(0,4)} · ${weekday(date)}</small>
+    <small>${label}</small><small>${week(date)}</small></div>
+    <div class="detail">
+    <button type="button" class="help-button" data-help="${id}" aria-label="了解${title}" aria-haspopup="dialog">检查说明</button>
+    <h3>${title}</h3>
+    ${r.done ? '<span class="badge complete">已完成</span>' : (plan[8]?'<span class="badge">重点检查</span> ':'') +
+      (notice ? `<span class="badge warn">${notice}</span>` : '')}
+    <p class="muted">参考窗口 ${d.start} 至 ${d.end}（${plan[4]}周${plan[5]?'+'+plan[5]:''} 至 ${plan[6]}周${plan[7]?'+'+plan[7]:''}）</p>
+    ${outside ? '<p class="warn">实际预约超出参考窗口，请与医生确认。</p>' : ''}
+    <p>${plan[10]}</p>
+    ${!r.done && !r.appt && !r.booked && date >= day ? `<p class="muted">建议从 ${ask} 起咨询预约，具体放号时间请向医院确认。</p>` : ''}
+    <div class="fields">
+      <label><input type="checkbox" data-field="booked" ${r.booked?'checked':''}>已预约</label>
+      <label><input type="checkbox" data-field="done" ${r.done?'checked':''}>已完成</label>
+      <label>实际预约 <input type="date" min="2000-01-01" max="2099-12-31" data-field="appt" value="${r.appt}"></label>
+    </div>
+    <textarea maxlength="5000" data-field="note" aria-label="${title}备注" placeholder="记下医院、要问医生的问题或检查结果…">${escape(r.note)}</textarea>
+    </div></article>`;
+}
+function render() {
+  const day = shownDay = today();
+  const ready = Boolean(state.due);
+  $('#today').textContent = day;
+  $('#week').textContent = ready ? week(day) : '待填写';
+  $('#dueDisplay').textContent = state.due || '待填写';
+  if (!$('#due').dataset.draft) $('#due').value = state.due;
+  $('.stats').hidden = !ready;
+  $('#timeline').hidden = !ready;
+  const days = ready && (+parse(state.due) - parse(day)) / DAY;
+  $('#countLabel').textContent = !ready ? '从今天起' : days < 0 ? '已过预产期' : '距离预产期';
+  $('#countdown').textContent = ready ? Math.abs(days)+' 天' : '一起记录';
+  if (!ready) {
+    $('#cards').replaceChildren();
+    $('#next').innerHTML = `<h2>从预产期开始</h2><p>填入预产期，查看今天的孕周、产检计划和预约提醒。已有记录可以直接导入。</p>
+      <a class="button" href="#settings">填写预产期</a> <button data-import>导入记录</button>`;
+    return;
+  }
+  const visits = PLAN.map(visit).sort((a,b) => a.date.localeCompare(b.date));
+  const count = visits.filter(v => v.r.done).length;
+  $('#progress').textContent = count + ' / ' + PLAN.length;
+  $('#bar').max = PLAN.length;
+  $('#bar').value = count;
+  overview(visits,day);
+  document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed',b.dataset.filter === filter));
+  const visible = visits.filter(v => filter === 'all' || filter === 'key' && v.plan[8] ||
+    filter === 'done' && v.r.done || filter === 'pending' && !v.r.done);
+  $('#cards').innerHTML = visible.map(item => card(item,day)).join('') ||
+    `<p class="empty">${filter === 'done' ? '暂时没有已完成的项目。完成检查后，勾选「已完成」即可。' : '没有未完成的项目。'}</p>`;
+}
+function msg(text) {
+  $('#message').textContent = text;
+}
+function updateRecord(e) {
+  const input = e.target;
+  const field = input.dataset.field;
+  const id = input.closest('[data-id]')?.dataset.id;
+  if (!fieldNames.includes(field) || !id) return;
+  if (!input.checkValidity()) return input.reportValidity();
+  const r = state.records[id] ||= {...fieldsDefault,at:0};
+  const value = input.type === 'checkbox' ? input.checked : input.value;
+  if (r[field] === value) return;
+  if (field === 'booked' && !value && r.appt &&
+      !confirm('取消预约会同时清除实际预约日期，是否继续？')) {
+    input.checked = true;
+    return;
+  }
+  r.times = fieldTimes(r);
+  r.at = Math.max(Date.now(),r.at + 1);
+  r[field] = value;
+  r.times[field] = r.at;
+  if (field === 'appt' && value) {
+    r.booked = true;
+    r.times.booked = r.at;
+  }
+  if (field === 'booked' && !value && r.appt) {
+    r.appt = '';
+    r.times.appt = r.at;
+  }
+  save();
+  if (field === 'note') return;
+  const top = input.getBoundingClientRect().top;
+  render();
+  const replacement = $(`[data-id="${id}"] [data-field="${field}"]`);
+  if (replacement) {
+    if (field !== 'appt') replacement.focus({preventScroll:true});
+    window.scrollBy({top:replacement.getBoundingClientRect().top-top,behavior:'instant'});
+  }
+}
+$('#cards').addEventListener('input',e => {
+  if (e.target.dataset.field === 'note') updateRecord(e);
+});
+$('#cards').addEventListener('change', e => {
+  if (e.target.dataset.field !== 'note') updateRecord(e);
+});
+document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => {
+  filter = b.dataset.filter;
+  render();
+});
+$('#next').onclick = event => {
+  if (event.target.closest('[data-import]')) return $('#import').click();
+  const id = event.target.closest('[data-jump]')?.dataset.jump;
+  if (!id) return;
+  filter = 'all';
+  render();
+  const target = $(`[data-id="${id}"]`);
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+};
+$('nav a').onclick = e => {
+  if (!state.due) {
+    e.preventDefault();
+    $('#due').focus();
+  }
+};
+$('#due').oninput = () => $('#due').dataset.draft = '1';
+$('#dueForm').onsubmit = e => {
+  e.preventDefault();
+  const value = $('#due').value;
+  if (!validDate(value)) return msg('请输入有效的预产期。');
+  state.due = value;
+  state.dueAt = Math.max(Date.now(),state.dueAt + 1);
+  delete $('#due').dataset.draft;
+  save();
+  render();
+  msg('已更新计划。请核对实际预约，并替换手机日历中的旧事件。');
+  $('#next').scrollIntoView({block:'center'});
+};
+function download(name,data,type) {
+  const url = URL.createObjectURL(new Blob([data],{type}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+$('#export').onclick = () => download('孕期记录-'+today()+'.json',JSON.stringify(state,null,2),'application/json');
+$('#chooseFile').onclick = () => $('#import').click();
+$('#import').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    if (f.size > 1000000) throw Error();
+    const incoming = JSON.parse(await f.text());
+    if (!valid(incoming)) throw Error();
+    localStorage.setItem('baby-backup',JSON.stringify(state));
+    if (!state.due && incoming.due) {
+      incoming.dueAt = Math.max(Date.now(), state.dueAt + 1, incoming.dueAt);
+    }
+    state = merge(state,incoming);
+    delete $('#due').dataset.draft;
+    save();
+    render();
+    msg('已合并记录，导入前的版本已备份。');
+  } catch {
+    msg('导入失败，请确认文件格式、日期和本机存储空间。');
+  }
+  $('#message').scrollIntoView({block:'center'});
+  e.target.value = '';
+};
+$('#backup').onclick = () => {
+  try {
+    const backup = JSON.parse(localStorage.getItem('baby-backup'));
+    if (!valid(backup)) throw Error();
+    if (!confirm('将用导入前的备份覆盖当前记录。家庭共享模式下也会同步此更改，确定恢复吗？')) return;
+    const stamp = Math.max(Date.now(),state.dueAt+1,...Object.values(state.records).map(r=>r.at+1));
+    state = backup;
+    state.restoredAt = stamp;
+    state.dueAt = stamp;
+    for (const r of Object.values(state.records)) {
+      r.at = stamp;
+      delete r.times;
+    }
+    delete $('#due').dataset.draft;
+    save();
+    render();
+    msg('已恢复导入前的备份。');
+  } catch {
+    msg('没有可恢复的有效备份。');
+  }
+};
+function checkDay() {
+  if (today() !== shownDay && !document.activeElement?.matches('input[type=date],textarea')) render();
+}
+render();
+startStorage();
+setInterval(checkDay,60000);
+window.addEventListener('pageshow',checkDay);
+window.addEventListener('focusout', () => setTimeout(checkDay,0));
+document.addEventListener('visibilitychange',checkDay);
